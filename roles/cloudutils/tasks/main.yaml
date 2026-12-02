@@ -222,6 +222,7 @@
     - retina
     - stern
     - virt
+    - exporter
   register: plugin_install
   failed_when: false
   changed_when: "'Installed' in plugin_install.stdout"
