@@ -5,7 +5,7 @@
   loop:
     - fish
   register: pkg_result
-  ignore_errors: true
+  ignore_errors: false
 
 - name: Report package installation failures
   ansible.builtin.debug:
@@ -13,6 +13,11 @@
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
 
+- name: Ensure Fish Shell is default for user
+  ansible.builtin.user :
+    name: "{{ principaluser }}"
+    shell: /usr/sbin/fish
+  ignore_errors: true
 
 - name: Ensure Shell plugins are installed
   ansible.builtin.package:
