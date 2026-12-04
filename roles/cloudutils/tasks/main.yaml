@@ -1,6 +1,7 @@
 - name: Add Google Cloud CLI repository
   ansible.builtin.yum_repository:
     name: gcp-cli
+    priority: 99
     description: Google Cloud CLI
     file: google-cloud-sdk
     baseurl: https://packages.cloud.google.com/yum/repos/cloud-sdk-el9-x86_64
@@ -31,6 +32,7 @@
 - name: Add Kubectl repository
   ansible.builtin.yum_repository:
     name: kubectl
+    priority: 1
     description: Kubectl
     file: kubectl
     baseurl: "https://pkgs.k8s.io/core:/stable:/{{ kubectl_version }}/rpm/"
