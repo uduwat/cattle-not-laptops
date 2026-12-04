@@ -51,9 +51,10 @@
     name: "{{ item }}"
     state: present
   loop:
-    - kubectl
+    - "kubectl = 1.36.7"
   register: pkg_result
   ignore_errors: true
+  
 - name: Report package installation failures
   ansible.builtin.debug:
     msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
