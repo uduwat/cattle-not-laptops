@@ -7,6 +7,8 @@
     - subnetcalc
     - net-tools
     - nmap
+    - gvfs
+    - gvfs-fuse
   register: pkg_result
   ignore_errors: true
 
