@@ -10,6 +10,7 @@
     - git-lfs
     - onedrive
     - rclone
+    - plocate
   register: pkg_result
   ignore_errors: true
 - name: Report package installation failures
