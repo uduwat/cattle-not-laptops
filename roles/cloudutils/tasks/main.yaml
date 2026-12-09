@@ -98,6 +98,7 @@
     var: gitresult
 
 - name: Apply k9s plugins
+  become_user: "{{ principaluser }}"
   ansible.builtin.copy:
     src: "/home/{{ principaluser }}/.Awesome-k9s-Plugins/plugins/"
     dest: "/home/{{ principaluser }}/.config/k9s/plugins/"
