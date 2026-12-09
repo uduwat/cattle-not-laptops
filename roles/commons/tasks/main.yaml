@@ -11,6 +11,7 @@
     - onedrive
     - rclone
     - plocate
+    - gawk
   register: pkg_result
   ignore_errors: true
 - name: Report package installation failures
