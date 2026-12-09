@@ -13,3 +13,14 @@
     sysctl_set: true
     state: present
     reload: true
+
+- name: Setup user user ca-certs to systemwide ca-certs
+  become_user: "{{ principaluser }}"
+  ansible.builtin.copy:
+    src: "/home/{{ principaluser }}/.local/share/ca-certificates/"
+    dest: "/etc/pki/ca-trust/source/anchors/"
+
+- name: Update systemwide ca-certs
+  ansible.builtin.command:
+    cmd: update-ca-trust extract
+  become: true
