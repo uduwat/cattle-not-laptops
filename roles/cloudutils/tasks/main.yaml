@@ -120,7 +120,7 @@
 
 - name: Set dive version fact
   ansible.builtin.set_fact:
-    dive_version: "{{ dive_release.json.tag_name }}"
+    dive_version: "{{ dive_release.json.tag_name | regex_replace('^v', '') }}"
 
 - name: install latest dive available release
   ansible.builtin.dnf:
