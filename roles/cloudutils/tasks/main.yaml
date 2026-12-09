@@ -112,6 +112,21 @@
     mode: "0644"
   when: gitresult.before != gitresult.after
 
+- name: Retrieve docker dive latest release version
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/wagoodman/dive/releases/latest"
+    return_content: yes
+  register: dive_release
+
+- name: Set dive version fact
+  ansible.builtin.set_fact:
+    dive_version: "{{ dive_release.json.tag_name }}"
+
+- name: install latest dive available release
+  ansible.builtin.dnf:
+    name: "https://github.com/wagoodman/dive/releases/download/v{{dive_version}}/dive_{{dive_version}}_linux_amd64.rpm"
+    state: present
+    
 - name: Check if krew is already installed
   become_user: "{{ principaluser }}"
   stat:

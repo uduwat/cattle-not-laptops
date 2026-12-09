@@ -15,7 +15,6 @@
     reload: true
 
 - name: Setup user user ca-certs to systemwide ca-certs
-  become_user: "{{ principaluser }}"
   ansible.builtin.copy:
     src: "/home/{{ principaluser }}/.local/share/ca-certificates/"
     dest: "/etc/pki/ca-trust/source/anchors/"
