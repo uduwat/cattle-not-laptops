@@ -217,6 +217,7 @@ StandardOutput=journal
 StandardError=journal
 Environment="PROVISIONING_REPORT_LOG=/var/log/ansipull-report.log"
 Environment="ANSIBLE_CALLBACK_RESULT_FORMAT=yaml"
+Environment="HOME=/root"
 
 [Install]
 WantedBy=multi-user.target
