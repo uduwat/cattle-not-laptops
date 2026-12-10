@@ -13,6 +13,22 @@
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
 
+- name: Ensure Fish configuration directory exists
+  ansible.builtin.file:
+    path: "/home/{{ principaluser }}/.config/fish/conf.d"
+    state: directory
+    owner: "{{ principaluser }}"
+    group: "{{ principaluser }}"
+    mode: "0755"
+
+- name: Install Fish greeting
+  ansible.builtin.copy:
+    src: greetings.fish
+    dest: "/home/{{ principaluser }}/.config/fish/conf.d/greetings.fish"
+    owner: "{{ principaluser }}"
+    group: "{{ principaluser }}"
+    mode: "0644"
+
 - name: Ensure Fish Shell is default for user
   ansible.builtin.user :
     name: "{{ principaluser }}"
