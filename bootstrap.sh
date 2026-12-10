@@ -30,6 +30,8 @@ yaml_quote() {
   printf "'%s'" "$(printf '%s' "$1" | sed "s/'/''/g")"
 }
 
+ANSIPULL_ENV=/opt/ansipull.env
+
 # Header
 echo ""
 echo -e "${GREEN}╔═══════════════════════════════════════════╗${NC}"
@@ -124,8 +126,27 @@ echo ""
 # ===== Step 3: Prompt for principaluser =====
 info "Configuration Setup"
 echo ""
-read -p "$(echo -e ${BLUE}'Principal user'${NC} '[default: '$USER']: ')" principaluser < /dev/tty
-principaluser=${principaluser:-$USER}
+principaluser_default=$USER
+age_recipient_default=""
+dotfiles_repo_default=""
+if [ -f "$ANSIPULL_ENV" ]; then
+  ansipull_env=$(sudo cat "$ANSIPULL_ENV")
+  while IFS=: read -r key value; do
+    value=${value# }
+    value=${value#\'}
+    value=${value%\'}
+    value=${value//\'\'/\'}
+    case "$key" in
+      principaluser) principaluser_default=$value ;;
+      age_recipient) age_recipient_default=$value ;;
+      dotfiles_repo) dotfiles_repo_default=$value ;;
+    esac
+  done <<< "$ansipull_env"
+  principaluser_default=${principaluser_default:-$USER}
+fi
+
+read -p "$(printf '%b [default: %s]: ' "${BLUE}Principal user${NC}" "$principaluser_default")" principaluser < /dev/tty
+principaluser=${principaluser:-$principaluser_default}
 
 if ! id "$principaluser" &>/dev/null; then
   warn "User '$principaluser' does not exist on this system"
@@ -141,11 +162,33 @@ if ! id "$principaluser" &>/dev/null; then
 fi
 
 
-read -r -p "$(echo -e "${BLUE}age public recipient${NC}: ")" age_recipient < /dev/tty
+read -r -p "$(printf '%b [default: %s]: ' "${BLUE}age public recipient${NC}" "${age_recipient_default:-none}")" age_recipient < /dev/tty
+age_recipient=${age_recipient:-$age_recipient_default}
 if [ -z "$age_recipient" ]; then
   error "An age public recipient is required"
   exit 1
 fi
+
+age_key_path="/home/${principaluser}/.config/chezmoi/key.txt"
+if sudo test -s "$age_key_path"; then
+  read -r -s -p "Age private key (input hidden; press Enter to keep existing): " age_identity < /dev/tty
+else
+  read -r -s -p "Age private key (input hidden): " age_identity < /dev/tty
+fi
+printf '\n'
+if [ -z "$age_identity" ] && ! sudo test -s "$age_key_path"; then
+  error "An age private key is required"
+  exit 1
+fi
+
+sudo -u "$principaluser" mkdir -p "${age_key_path%/*}"
+sudo -u "$principaluser" chmod 0700 "${age_key_path%/*}"
+if [ -n "$age_identity" ]; then
+  printf '%s\n' "$age_identity" | sudo -u "$principaluser" tee "$age_key_path" >/dev/null
+fi
+sudo -u "$principaluser" chmod 0600 "$age_key_path"
+unset age_identity
+success "Age identity is stored at $age_key_path"
 
 success "Using principaluser: $principaluser"
 echo ""
@@ -159,7 +202,11 @@ if [ -n "$DOTFILES_REPO" ]; then
   success "Using DOTFILES_REPO from environment: $dotfiles_repo"
 else
   echo ""
-  read -p "$(echo -e ${BLUE}'Dotfiles repo URL'${NC} '(press Enter to skip): ')" dotfiles_repo < /dev/tty
+  read -p "$(printf '%b [default: %s; type skip to disable]: ' "${BLUE}Dotfiles repo URL${NC}" "${dotfiles_repo_default:-none}")" dotfiles_repo < /dev/tty
+  dotfiles_repo=${dotfiles_repo:-$dotfiles_repo_default}
+  if [ "$dotfiles_repo" = "skip" ]; then
+    dotfiles_repo=""
+  fi
   
   if [ -z "$dotfiles_repo" ]; then
     warn "Skipping dotfiles (will use default shell/editor config)"
