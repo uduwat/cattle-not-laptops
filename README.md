@@ -29,7 +29,7 @@ This project automates the setup of your development environment by installing c
  ```bash
  ./bootstrap.sh
  ```
- The script will guide you through checking your OS, installing necessary tools like Ansible and Git, and prompting for user-specific configurations such as your principal user, age recipient, and dotfiles repository.
+ The script will guide you through checking your OS, installing necessary tools like Ansible and Git, and prompting for user-specific configurations such as your principal user, age recipient, age private key, and dotfiles repository. The private key is entered without echo and stored at `~/.config/chezmoi/key.txt` with owner-only permissions; it is not saved in `/opt/ansipull.env`. Press Enter at the key prompt to keep an existing key.
 
  If you encounter issues or need to re-run the provisioning, you can use `ansible-pull` directly:
  ```bash
