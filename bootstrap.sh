@@ -258,7 +258,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/opt/ansipull-wrapper.sh
 StandardOutput=journal
 StandardError=journal
