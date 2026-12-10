@@ -21,6 +21,7 @@ function greetings
     set_color --bold cyan
     printf 'Welcome, %s@%s\n' "$USER" "$host"
     set_color normal
+    needrestart
     printf 'Fish SHLVL: %s | CPU: %s logical cores' "$shell_level" "$cpu_count"
 
     if type -q free
