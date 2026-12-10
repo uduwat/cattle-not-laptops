@@ -67,13 +67,14 @@
   ansible.builtin.command: code --list-extensions
   register: vscode_installed_extensions
   changed_when: false
-  when: vscode_code_path.stdout != ""
+#  when: vscode_code_path.stdout != ""
 
 - name: Install vscode Extensions
   become: true
   become_user: "{{ principaluser }}"
   ansible.builtin.shell: |
-    source ~/.
+    source ~/.profile 2>/dev/null || true
+    source ~/.bashrc 2>/dev/null || true
     code --install-extension {{ item }}
   args:
     executable: /bin/bash
