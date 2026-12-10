@@ -60,14 +60,18 @@
   changed_when: false
   failed_when: false
 
-
-- name: Check vscode Extensions
+- name: Check VSCode Extensions
   become: true
   become_user: "{{ principaluser }}"
-  ansible.builtin.command: code --list-extensions
+  ansible.builtin.shell: |
+    source ~/.profile 2>/dev/null || true
+    source ~/.bashrc 2>/dev/null || true
+    code --list-extensions
+  args:
+    executable: /bin/bash
   register: vscode_installed_extensions
   changed_when: false
-#  when: vscode_code_path.stdout != ""
+  when: vscode_code_path.stdout | trim != ""
 
 - name: Install vscode Extensions
   become: true
@@ -107,7 +111,6 @@
     - ms-vscode-remote.remote-containers
     - ms-vscode-remote.remote-ssh
     - ms-vscode-remote.remote-ssh-edit
-    - nogic.nogic
     - oas2tree.oas2tree
     - opentofu.vscode-opentofu
     - pkief.material-icon-theme
