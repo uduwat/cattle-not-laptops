@@ -20,3 +20,11 @@
     msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+
+
+
+- name: Ensure git use git-credentials
+  ansible.builtin.shell: |
+    git config --global credential.helper store
+  
+    
