@@ -93,10 +93,10 @@ echo ""
 
 info "Install Ansible collections"
 if [ -f requirements.yaml ]; then
-  ansible-galaxy collection install -r requirements.yaml
+ sudo ansible-galaxy collection install -r requirements.yaml
 else
   # Running via `curl ... | bash` without a checkout: install the only required collection
-  ansible-galaxy collection install ansible.posix
+ sudo ansible-galaxy collection install ansible.posix
 fi
 
 # ===== Step 2b: Provision the final report script =====
