@@ -10,7 +10,7 @@
     - git-lfs
     - onedrive
     - rclone
-    - plocate
+    - plocate 
     - gawk
     - needrestart
   register: pkg_result
@@ -24,6 +24,8 @@
 
 
 - name: Ensure git use git-credentials
+  become: true
+  become_user: "{{ principaluser }}"
   ansible.builtin.shell: |
     git config --global credential.helper store
   
