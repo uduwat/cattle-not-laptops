@@ -65,7 +65,7 @@
     baseurl: https://packages.microsoft.com/rhel/10/prod/
     gpgcheck: 1
     gpgkey:
-      - https://packages.microsoft.com/keys/microsoft.asc
+      - https://packages.microsoft.com/keys/microsoft-2025.asc
   ignore_errors: true
 
 - name: Ensure powershell is installed
