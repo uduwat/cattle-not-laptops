@@ -28,6 +28,7 @@
   become_user: "{{ principaluser }}"
   ansible.builtin.shell: |
     git config --global credential.helper store
+    git config --global credential.useHttpPath true
   args:
     executable: /bin/bash  
     
