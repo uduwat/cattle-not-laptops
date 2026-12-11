@@ -62,7 +62,7 @@
     name: ms-powershell
     description: ms-powershell
     file: ms-powershell
-    baseurl: https://packages.microsoft.com/config/rhel/7/prod.repo
+    baseurl: https://packages.microsoft.com/rhel/10/prod/
     gpgcheck: 1
     gpgkey:
       - https://packages.microsoft.com/keys/microsoft.asc
