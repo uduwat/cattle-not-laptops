@@ -120,7 +120,7 @@
     - shakram02.bash-beautify
     - shd101wyy.markdown-preview-enhanced
     - timonwong.shellcheck
-  when: vscode_code_path.stdout != "" and item not in vscode_installed_extensions.stdout
+#  when: vscode_code_path.stdout != "" and item not in vscode_installed_extensions.stdout
   async: 30
   poll: 5
   register: result
