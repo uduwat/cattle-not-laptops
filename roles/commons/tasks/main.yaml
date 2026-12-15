@@ -32,3 +32,21 @@
   args:
     executable: /bin/bash  
     
+- name: enable proxy switcher
+  become_user: "{{ principaluser }}"
+  ansible.builtin.git:
+    repo: https://github.com/uduwat/git-identity-switch.git
+    dest: "/home/{{ principaluser }}/.git-identity-switch"
+  register: gitresult
+
+- name: Show proxy switcher results
+  ansible.builtin.debug:
+    var: gitresult
+
+- name: Apply proxy switcher
+  become_user: "{{ principaluser }}"
+  ansible.builtin.copy:
+    src: "/home/{{ principaluser }}/.git-identity-switch/gis.sh"
+    dest: "/home/{{ principaluser }}/.local/bin/gis.sh"
+    mode: "0644"
+  when: gitresult.before != gitresult.after
