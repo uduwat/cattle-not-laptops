@@ -48,6 +48,8 @@
     - btop
     - ccze
     - htop
+    - sqlite-devel
+    - sqlite-tcl
   register: pkg_result
   ignore_errors: true
 
