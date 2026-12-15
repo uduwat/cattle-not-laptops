@@ -50,3 +50,12 @@
     dest: "/home/{{ principaluser }}/.local/bin/gis.sh"
     mode: "0644"
   when: gitresult.before != gitresult.after
+
+- name: chmod execute gis
+  ansible.builtin.file:
+    path: "/home/{{ principaluser }}/.local/bin/gis.sh"
+    state: file
+    owner: "{{ principaluser }}"
+    group: "{{ principaluser }}"
+    mode: u+rwx,g=,o=
+
