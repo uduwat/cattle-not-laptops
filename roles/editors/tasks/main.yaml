@@ -76,6 +76,7 @@
 - name: Install vscode Extensions
   become: true
   become_user: "{{ principaluser }}"
+  when: "'microsoft' not in ansible_kernel | lower"
   ansible.builtin.shell: |
     source ~/.profile 2>/dev/null || true
     source ~/.bashrc 2>/dev/null || true
@@ -125,6 +126,74 @@
   poll: 5
   register: result
   ignore_errors: true
+
+
+- name: Install vscode Extensions WSL
+  become: true
+  become_user: "{{ principaluser }}"
+  when: "'microsoft' in ansible_kernel | lower"
+  vars:
+    HOST: "marketplace.visualstudio.com"
+    PUBLISHER: "{{ item.split('.')[0] }}"
+    EXTENSION: "{{ item.split('.')[1:] | join('.') }}"
+    PATH_URL: "_apis/public/gallery/publishers/{{ PUBLISHER }}/vsextensions/{{ EXTENSION }}/latest/vspackage"
+  ansible.builtin.shell: |
+    set -e
+    VSIX="/tmp/{{ item }}.vsix"
+    CODE_SERVER="$(find /home/{{principaluser}}/.vscode-server -name "code-server" -type f 2>/dev/null | head -n 1)"
+    curl -fsSL --compressed \
+      --retry 3 \
+      --connect-timeout 15 \
+      -o "$VSIX" \
+      "https://{{ HOST }}/{{ PATH_URL }}"
+    "$CODE_SERVER" --install-extension "$VSIX"
+    rm -f "$VSIX"
+  args:
+    executable: /bin/bash
+  loop:
+    - clutchsecurity.clutch-gitleaks-secrets-scanner
+    - docker.docker
+    - dotjoshjohnson.xml
+    - dqisme.sync-scroll
+    - esbenp.prettier-vscode
+    - ffaraone.opensslutils
+    - github.copilot
+    - github.copilot-chat
+    - github.vscode-github-actions
+    - m4ns0ur.base64
+    - mechatroner.rainbow-csv
+    - mhutchie.git-graph
+    - michalhajny.kustomize-navigator
+    - mindaro-dev.file-downloader
+    - mindaro.mindaro
+    - ms-azuretools.vscode-containers
+    - ms-azuretools.vscode-docker
+    - ms-kubernetes-tools.kind-vscode
+    - ms-kubernetes-tools.vscode-kubernetes-tools
+    - ms-python.debugpy
+    - ms-python.python
+    - ms-python.vscode-pylance
+    - ms-python.vscode-python-envs
+    - ms-vscode.makefile-tools
+    - ms-vscode.remote-explorer
+    - ms-vscode-remote.remote-containers
+    - ms-vscode-remote.remote-ssh
+    - ms-vscode-remote.remote-ssh-edit
+    - oas2tree.oas2tree
+    - opentofu.vscode-opentofu
+    - pkief.material-icon-theme
+    - redhat.ansible
+    - redhat.vscode-yaml
+    - sandipchitale.vscode-kubernetes-edit-kubeconfig
+    - shakram02.bash-beautify
+    - shd101wyy.markdown-preview-enhanced
+    - timonwong.shellcheck
+#  when: vscode_code_path.stdout != "" and item not in vscode_installed_extensions.stdout
+  async: 30
+  poll: 5
+  register: result
+  ignore_errors: true
+  
 
 - name: Verification
   ansible.builtin.debug:
