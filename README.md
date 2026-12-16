@@ -65,6 +65,7 @@ This project automates the setup of your development environment by installing c
 
 ## Key Concepts
 
+* **GitHub Actions**: The CI workflow checks playbook syntax, lints the maintained Ansible/YAML and shell files, and scans commits for exposed secrets with Gitleaks.
 * **`local.yml`**: This is the main Ansible playbook that orchestrates the entire provisioning process. It defines the order in which roles are applied to the system.
 * **`bootstrap.sh`**: A shell script that automates the initial setup, including checking system compatibility, installing Ansible and Git, and prompting for user-specific variables before running `ansible-pull`.
 * **`scripts/provision-report.sh`**: Runs Ansible with JSONL events, shows a readable live log, and writes the final report (installed/updated, modified, removed, ignored, failed, skipped) to `/var/log/ansipull-report.log` and the journal. Bootstrap installs it as `/opt/ansipull-report.sh` and the scheduled wrapper runs it at the end of every provisioning.
