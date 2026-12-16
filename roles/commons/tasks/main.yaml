@@ -13,6 +13,7 @@
     - plocate 
     - gawk
     - needrestart
+    - openssl3-libs
   register: pkg_result
   ignore_errors: true
 - name: Report package installation failures
