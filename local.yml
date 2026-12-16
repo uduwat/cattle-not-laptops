@@ -5,6 +5,8 @@
   become_method: ansible.builtin.sudo
   become: true
   roles:
+    - role: ansipull
+      tags: ansipull
     - role: systemwide
       tags: systemwide
     - role: commons

@@ -25,11 +25,6 @@ error() {
   echo -e "${RED}✗ ${NC}$1"
 }
 
-# Escape a value as a single-quoted YAML scalar (for the Ansible vars file)
-yaml_quote() {
-  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/''/g")"
-}
-
 ANSIPULL_ENV=/opt/ansipull.env
 
 # Header
@@ -216,84 +211,14 @@ else
     info "Private repo: include credentials in the URL (e.g. https://TOKEN@github.com/user/dotfiles.git)"
   fi
 fi
+
+case "$dotfiles_repo" in
+  *://*@*) warn "dotfiles_repo contains credentials; it will be stored in root-only /opt/ansipull.env" ;;
+esac
 echo ""
 
-# ===== Step 5: Optional - Set up systemd timer =====
-info "Scheduled Provisioning (Optional)"
-echo ""
-read -p "$(echo -e ${BLUE}'Enable daily scheduled runs?'${NC} '(y/n) [default: n]: ')" enable_timer < /dev/tty
-enable_timer=${enable_timer:-n}
-
-if [ "$enable_timer" = "y" ]; then
-  case "$dotfiles_repo" in
-    *://*@*) warn "dotfiles_repo contains credentials; /opt/ansipull.env will store them in plain text" ;;
-  esac
-
-  # Ansible variables live in their own file, loaded with: -e @/opt/ansipull.env
-  {
-    printf 'principaluser: %s\n' "$(yaml_quote "$principaluser")"
-    printf 'dotfiles_repo: %s\n' "$(yaml_quote "$dotfiles_repo")"
-    printf 'age_recipient: %s\n' "$(yaml_quote "$age_recipient")"
-    printf 'ansible_shell_executable: %s\n' "$(yaml_quote "/bin/bash -l")"
-  } | sudo tee /opt/ansipull.env >/dev/null
-  sudo chmod 600 /opt/ansipull.env
-
-  sudo tee /opt/ansipull-wrapper.sh >/dev/null <<'EOF'
-#!/bin/bash
-# Runs the provisioning playbook, then generates the final report.
-# Both the playbook output and the report are captured by the journal.
-exec /opt/ansipull-report.sh run \
-  /usr/bin/ansible-pull \
-  -U https://github.com/uduwat/cattle-not-laptops.git \
-  -e @/opt/ansipull.env \
-  local.yml
-EOF
-  sudo chmod 700 /opt/ansipull-wrapper.sh
-  info "Variables file: /opt/ansipull.env"
-  # Create service file
-sudo tee /etc/systemd/system/ansible-pull.service <<EOF
-[Unit]
-Description=Cattle Not Laptops - Automated Provisioning
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-ExecStart=/opt/ansipull-wrapper.sh
-StandardOutput=journal
-StandardError=journal
-Environment="PROVISIONING_REPORT_LOG=/var/log/ansipull-report.log"
-Environment="ANSIBLE_CALLBACK_RESULT_FORMAT=yaml"
-Environment="HOME=/root"
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-  # Create timer file
-  sudo tee /etc/systemd/system/ansible-pull.timer <<EOF
-[Unit]
-Description=Cattle Not Laptops - Daily Scheduled Run
-
-[Timer]
-OnBootSec=30min
-OnUnitActiveSec=1d
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOF
-
-  sudo chmod 644 /etc/systemd/system/ansible-pull.{service,timer}
-  sudo systemctl daemon-reload
-  sudo systemctl enable ansible-pull.timer
-  sudo systemctl start ansible-pull.timer
-  success "Systemd timer installed and started"
-  info "To check timer status: systemctl status ansible-pull.timer"
-  info "To view logs: journalctl -u ansible-pull.service"
-else
-  warn "Skipping systemd timer setup"
-fi
+# ===== Step 5: Scheduled provisioning =====
+info "Scheduled provisioning is configured by Ansible"
 echo ""
 
 # ===== Step 6: Run ansible-pull =====
@@ -341,10 +266,9 @@ if sudo "$REPORT_SCRIPT" run "${ANSIBLE_PULL_CMD[@]}"; then
   echo "Final report: /var/log/ansipull-report.log"
   echo "           or: journalctl -t cattle-not-laptops"
   echo ""
-  if [ "$enable_timer" = "y" ]; then
-    echo "Automatic daily runs are enabled."
-    echo "You can view logs with: journalctl -u ansible-pull.service"
-  fi
+  echo "Automatic daily runs are enabled."
+  echo "You can check the timer with: systemctl status ansible-pull.timer"
+  echo "You can view logs with: journalctl -u ansible-pull.service"
   echo ""
   echo "For troubleshooting or more info, see: https://github.com/uduwat/cattle-not-laptops"
 else
