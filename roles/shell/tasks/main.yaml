@@ -40,6 +40,7 @@
     name: "{{ item }}"
     state: present
   loop:
+    - cargo
     - atuin
     - fzf
     - zoxide
@@ -58,6 +59,25 @@
     msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+
+
+- name: Ensure Shell plugins are installed - cargo
+  ansible.builtin.command:
+    cmd: cargo install {{ item }} --root /usr/local --locked
+    creates: /usr/local/bin/{{ item }}
+  environment:
+    CARGO_HOME: /root/.cargo
+  loop:
+    - tailspin
+  register: pkg_result
+  ignore_errors: true
+
+- name: Report package installation failures
+  ansible.builtin.debug:
+    msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
+  vars:
+    failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+
 
 - name: Add Microsoft Powershell repository
   ansible.builtin.yum_repository:
