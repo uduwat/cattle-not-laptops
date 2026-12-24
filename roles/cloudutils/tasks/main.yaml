@@ -77,6 +77,31 @@
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
 
 
+
+
+
+
+- name: Ensure container tools are available
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - podman
+    - buildah
+    - podman-compose
+    - podman-docker
+    
+  register: pkg_result
+  ignore_errors: true
+- name: Report package installation failures
+  ansible.builtin.debug:
+    msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
+  vars:
+    failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+
+
+
+
 - name: Create kubeconfig ~/.kube/configs per principal user
   ansible.builtin.file:
     path: "/home/{{ principaluser }}/.kube/configs"
