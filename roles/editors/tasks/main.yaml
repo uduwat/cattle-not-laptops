@@ -132,6 +132,7 @@
   become: true
   become_user: "{{ principaluser }}"
   when: "'microsoft' in ansible_kernel | lower"
+  timeout: 60
   vars:
     HOST: "marketplace.visualstudio.com"
     PUBLISHER: "{{ item.split('.')[0] }}"
