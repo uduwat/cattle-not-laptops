@@ -314,7 +314,7 @@
         msg: "{{ helm_version.stdout }}"
 
 - name: Check if dyff is installed
-  ansible.builtin.command: command -v dyff
+  ansible.builtin.shell: command -v dyff
   register: dyff_check
   changed_when: false
   failed_when: false
