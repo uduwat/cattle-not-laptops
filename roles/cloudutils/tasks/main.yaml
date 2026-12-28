@@ -342,3 +342,19 @@
   when:
     - helm_plugins.rc == 0
     - "'diff' not in (helm_plugins.stdout_lines | map('regex_replace', '^([^\\s]+).*', '\\1') | list)"
+  
+- name: Check if helm ChartMuseum plugin is installed
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin list
+  register: helm_plugins
+  changed_when: false
+  failed_when: false
+
+- name: Install helm ChartMuseum plugin
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin install https://github.com/chartmuseum/helm-push
+  when:
+    - helm_plugins.rc == 0
+    - "'cm-push' not in (helm_plugins.stdout_lines | map('regex_replace', '^([^\\s]+).*', '\\1') | list)"
