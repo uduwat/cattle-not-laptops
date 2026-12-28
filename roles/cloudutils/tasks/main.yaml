@@ -312,3 +312,49 @@
     - name: Show Helm version
       ansible.builtin.debug:
         msg: "{{ helm_version.stdout }}"
+
+- name: Check if dyff is installed
+  ansible.builtin.shell: command -v dyff
+  register: dyff_check
+  changed_when: false
+  failed_when: false
+
+- name: Install dyff
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl --fail --silent --show-error --location https://git.io/JYfAY | bash
+  args:
+    executable: /bin/bash
+  when: dyff_check.rc != 0
+
+- name: Check if helm-diff plugin is installed
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin list
+  register: helm_plugins
+  changed_when: false
+  failed_when: false
+
+- name: Install helm-diff plugin
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin install https://github.com/databus23/helm-diff --verify=false
+  when:
+    - helm_plugins.rc == 0
+    - "'diff' not in (helm_plugins.stdout_lines | map('regex_replace', '^([^\\s]+).*', '\\1') | list)"
+  
+- name: Check if helm ChartMuseum plugin is installed
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin list
+  register: helm_plugins
+  changed_when: false
+  failed_when: false
+
+- name: Install helm ChartMuseum plugin
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.command: helm plugin install https://github.com/chartmuseum/helm-push
+  when:
+    - helm_plugins.rc == 0
+    - "'cm-push' not in (helm_plugins.stdout_lines | map('regex_replace', '^([^\\s]+).*', '\\1') | list)"
