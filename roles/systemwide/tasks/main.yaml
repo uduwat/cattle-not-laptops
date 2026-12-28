@@ -67,3 +67,14 @@
       - "Timer enabled: {{ dnf_automatic_timer.status.UnitFileState | default('unknown') }}"
       - "Timer active: {{ dnf_automatic_timer.status.ActiveState | default('unknown') }}"
 
+- name: Ensure upgrade system tools are avalable
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - rpmconf
+    - remove-retired-packages
+    - needrestart
+    - system-upgrade
+  register: pkg_result
+  ignore_errors: true
