@@ -23,3 +23,47 @@
 - name: Update systemwide ca-certs
   ansible.builtin.command:
     cmd: update-ca-trust extract
+
+- name: Ensure dnf-automatic is installed
+  become: true
+  ansible.builtin.package:
+    name: dnf-automatic
+    state: present
+  register: dnf_automatic_result
+
+- name: Show dnf-automatic installation result
+  ansible.builtin.debug:
+    var: dnf_automatic_result
+
+- name: Configure dnf-automatic for security updates only
+  become: true
+  ansible.builtin.ini_file:
+    path: /etc/dnf/automatic.conf
+    section: commands
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    no_extra_spaces: true
+    mode: '0644'
+  loop:
+    - { option: upgrade_type, value: security }
+    - { option: download_updates, value: 'yes' }
+    - { option: apply_updates, value: 'yes' }
+    - { option: reboot, value: never }
+  register: dnf_automatic_config
+
+- name: Enable and start dnf-automatic timer
+  become: true
+  ansible.builtin.systemd_service:
+    name: dnf-automatic.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  register: dnf_automatic_timer
+
+- name: Show dnf-automatic configuration result
+  ansible.builtin.debug:
+    msg:
+      - "Configuration changed: {{ dnf_automatic_config.changed }}"
+      - "Timer enabled: {{ dnf_automatic_timer.status.UnitFileState | default('unknown') }}"
+      - "Timer active: {{ dnf_automatic_timer.status.ActiveState | default('unknown') }}"
+
