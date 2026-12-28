@@ -5,6 +5,7 @@
   loop:
     - shellcheck
     - yamllint
+    - ansible-lint
   register: pkg_result
   ignore_errors: true
 
