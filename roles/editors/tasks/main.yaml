@@ -127,12 +127,39 @@
   register: result
   ignore_errors: true
 
+- name: Find VSCode Server WSL
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.shell: |
+    find /home/{{ principaluser }}/.vscode-server -name "code-server" -type f 2>/dev/null | head -n 1
+  args:
+    executable: /bin/bash
+  register: vscode_server_path
+  changed_when: false
+  failed_when: false
+  when: "'microsoft' in ansible_kernel | lower"
+
+- name: Check installed VSCode extensions WSL
+  become: true
+  become_user: "{{ principaluser }}"
+  ansible.builtin.shell: |
+    CODE_SERVER="{{ vscode_server_path.stdout | trim }}"
+    "$CODE_SERVER" --list-extensions
+  args:
+    executable: /bin/bash
+  register: vscode_wsl_installed_extensions
+  changed_when: false
+  failed_when: false
+  when:
+    - "'microsoft' in ansible_kernel | lower"
+    - vscode_server_path.stdout | default('') | trim != ""
 
 - name: Install vscode Extensions WSL
   become: true
   become_user: "{{ principaluser }}"
-  when: "'microsoft' in ansible_kernel | lower"
-  timeout: 60
+  when:
+    - "'microsoft' in ansible_kernel | lower"
+    - item | lower not in (vscode_wsl_installed_extensions.stdout_lines | default([]) | map('lower') | list)  timeout: 60
   vars:
     HOST: "marketplace.visualstudio.com"
     PUBLISHER: "{{ item.split('.')[0] }}"
