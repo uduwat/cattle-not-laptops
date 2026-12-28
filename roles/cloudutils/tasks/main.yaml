@@ -280,3 +280,35 @@
     path: /tmp/krew_install
     state: absent
   when: not krew_bin.stat.exists
+
+- name: Install Helm
+  become: true
+  block:
+    - name: Download Helm installer
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
+        dest: /tmp/get-helm-4.sh
+        mode: '0755'
+
+    - name: Install latest Helm
+      ansible.builtin.command: /tmp/get-helm-4.sh
+      environment:
+        HELM_INSTALL_DIR: /usr/local/bin
+        USE_SUDO: "false"
+        VERIFY_CHECKSUM: "true"
+      register: helm_install
+      changed_when: "'is already' not in helm_install.stdout"
+      
+    - name: Remove Helm installer
+      ansible.builtin.file:
+        path: /tmp/get-helm-4.sh
+        state: absent
+
+    - name: Verify Helm installation
+      ansible.builtin.command: /usr/local/bin/helm version --short
+      register: helm_version
+      changed_when: false
+
+    - name: Show Helm version
+      ansible.builtin.debug:
+        msg: "{{ helm_version.stdout }}"
