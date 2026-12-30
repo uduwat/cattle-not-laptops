@@ -15,7 +15,6 @@
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
 
-
 - name: Add Microsoft VS Code repository
   ansible.builtin.yum_repository:
     name: vscode
@@ -46,6 +45,20 @@
     msg: "{{ ('FAILED packages: ' ~ (failed_pkgs | join(', '))) if failed_pkgs else 'All packages installed' }}"
   vars:
     failed_pkgs: "{{ pkg_result.results | selectattr('failed', 'defined') | selectattr('failed') | map(attribute='item') | list }}"
+
+- name: Ensure curl is installed for the OpenCode installer
+  ansible.builtin.package:
+    name: curl
+    state: present
+
+- name: Install OpenCode
+  become_user: "{{ principaluser }}"
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://opencode.ai/v2/install | bash
+  args:
+    executable: /bin/bash
+    creates: "/home/{{ principaluser }}/.opencode/bin/opencode"
 
 - name: Where is code
   become: true
