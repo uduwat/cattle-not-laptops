@@ -28,3 +28,15 @@
 - name: Show fortheducksakeproxyswitch results
   ansible.builtin.debug:
     var: gitresult
+
+
+- name: Install paping 1.5.5
+  become: true
+  ansible.builtin.get_url:
+    url: https://github.com/uduwat/paping/releases/download/1.5.5/paping
+    dest: /usr/local/bin/paping
+    owner: root
+    group: root
+    mode: '0755'
+  register: pkg_result
+  ignore_errors: true
